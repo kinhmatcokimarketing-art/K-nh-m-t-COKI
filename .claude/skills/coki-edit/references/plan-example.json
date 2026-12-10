@@ -1,0 +1,121 @@
+{
+  "sources_dir": "/tmp/coki/src",
+  "work_dir": "/tmp/coki/work",
+  "output": "/tmp/coki/out/COKI_kinh_da_trong.mp4",
+  "voice": {
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+25%",
+    "gap": 0.3
+  },
+  "music": {
+    "mode": "auto",
+    "bpm": 122,
+    "mood": "bright",
+    "volume": 0.75
+  },
+  "titles": true,
+  "captions": true,
+  "hook_flash": true,
+  "brand": {
+    "blue": "4c9efd",
+    "pink": "fa25b2",
+    "navy": "01287b"
+  },
+  "cta": {
+    "text": "GHÉ COKI TRẢI NGHIỆM NGAY",
+    "color": "4c9efd"
+  },
+  "outro": "default",
+  "logo": {
+    "file": "default",
+    "width_ratio": 0.2,
+    "y": 150,
+    "opacity": 1.0
+  },
+  "segments": [
+    {
+      "say": "Sự bất tiện khi đôi mắt bước vào giai đoạn lão thị sau tuổi bốn mươi: đi đâu cũng phải thủ sẵn hai cặp kính, một để nhìn xa, một để nhìn gần.",
+      "caption": "Sự bất tiện khi đôi mắt bước vào giai đoạn lão thị sau tuổi 40: đi đâu cũng phải thủ sẵn 2 cặp kính, 1 để nhìn xa, 1 để nhìn gần.",
+      "title": "NGOÀI 40 TUỔI, ĐI ĐÂU CŨNG MANG *2 KÍNH*?",
+      "clips": [
+        {
+          "file": "IMG_1393.MOV",
+          "start": 0.0,
+          "share": 0.5
+        },
+        {
+          "file": "IMG_1394.MOV",
+          "start": 0.0,
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "say": "Giờ chỉ cần một bảo bối, kính đa tròng. Đi đường nhìn xa, nhìn máy tính, đọc sách... một chiếc kính là đủ, khỏi đeo ra tháo vào.",
+      "caption": "Giờ chỉ cần 1 bảo bối, kính đa tròng. Đi đường nhìn xa, nhìn máy tính, đọc sách... 1 chiếc kính là đủ, khỏi đeo ra tháo vào.",
+      "title": "ESSILOR ĐA TRÒNG",
+      "subtitle": "*1 KÍNH* – 3 TẦM NHÌN",
+      "title_style": "product",
+      "clips": [
+        {
+          "file": "IMG_1394.MOV",
+          "start": 4.5,
+          "share": 0.45
+        },
+        {
+          "file": "IMG_1396.MOV",
+          "start": 4.7,
+          "share": 0.55
+        }
+      ]
+    },
+    {
+      "say": "Ngồi văn phòng cả ngày trước màn hình cũng đỡ mỏi mắt, vì tròng có lọc ánh sáng xanh.",
+      "title": "LỌC ÁNH SÁNG XANH",
+      "subtitle": "DÂN VĂN PHÒNG ĐỠ MỎI MẮT",
+      "clips": [
+        {
+          "file": "IMG_1394.MOV",
+          "start": 15.5
+        }
+      ]
+    },
+    {
+      "say": "Ra nắng, tròng tự đổi màu sẫm lại, như kính râm, không lo chói. Vào nhà, lại trong suốt như cũ.",
+      "title": "ĐI NẮNG *TỰ ĐỔI MÀU*",
+      "subtitle": "KHỎI MANG THÊM KÍNH RÂM",
+      "clips": [
+        {
+          "file": "IMG_1395.MOV",
+          "start": 0.5,
+          "share": 0.5
+        },
+        {
+          "file": "IMG_1396.MOV",
+          "start": 0.0,
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "say": "Mặt tròng còn hạn chế bám nước, đỡ trầy, lau nhẹ một cái là sạch.",
+      "title": "HẠN CHẾ BÁM NƯỚC",
+      "subtitle": "CHỐNG TRẦY – DỄ LAU SẠCH",
+      "clips": [
+        {
+          "file": "IMG_1394.MOV",
+          "start": 9.4
+        }
+      ]
+    },
+    {
+      "say": "Ghé Kính mắt COKI đo mắt, và trải nghiệm ngay kính đa tròng, anh chị nhé!",
+      "clips": [
+        {
+          "file": "IMG_1393.MOV",
+          "start": 5.5
+        }
+      ]
+    }
+  ]
+}
