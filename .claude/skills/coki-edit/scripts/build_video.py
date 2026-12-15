@@ -10,7 +10,8 @@ plan.json (xem references/plan-example.json):
   "output": "/đường/dẫn/COKI_ten_video.mp4",
   "voice": {"name": "vi-VN-HoaiMyNeural", "rate": "+25%", "gap": 0.3},   # hoặc {"files": [...]} hoặc null
   "music": {"mode": "auto", "bpm": 122, "mood": "bright", "volume": 0.75},  # mode: auto | file | none ; "file": path
-  "titles": true,               # bật chữ tiêu đề lớn kiểu mẫu (hỏi người dùng trước)
+  "titles": true,               # bật chữ tiêu đề (hỏi người dùng trước)
+  "grade": false,               # false = giữ nguyên màu gốc của source (mặc định, người dùng yêu cầu)
   "captions": true,             # phụ đề chạy theo lời đọc
   "hook_flash": true,           # chớp trắng + whoosh ở 0,4s đầu
   "cta": {"text": "GHÉ COKI TRẢI NGHIỆM NGAY", "color": "4c9efd"},       # nút CTA ở đoạn cuối, hoặc null
@@ -22,7 +23,7 @@ plan.json (xem references/plan-example.json):
   "segments": [
     {"say": "lời đọc (số viết bằng chữ)",
      "caption": "phụ đề hiển thị (số viết bằng chữ số); bỏ trống = dùng say",
-     "title": "CHỮ LỚN", "subtitle": "dòng phụ nhỏ", "title_style": "plain|product",
+     "title": "CHỮ LỚN", "subtitle": "dòng phụ nhỏ", "title_style": "plain|product|caps",   # caps = in hoa trắng viền đen; xuống dòng bằng \n
      "min_seconds": 0,         # dùng khi không có lời đọc
      "clips": [{"file": "IMG_1.MOV", "start": 0.0, "share": 0.5, "zoom": true}]}
   ]
@@ -98,6 +99,8 @@ def tts(seg_texts, vcfg, W):
 
 
 def split_caption(text):
+    if "|" in text:  # người viết tự chia cụm phụ đề theo nhịp đọc
+        return [c.strip().rstrip(",:;") for c in text.split("|") if c.strip()]
     parts = [p.strip() for p in re.split(r"(?<=[,:;.!?])\s+|\.\.\.\s*|\s+[–-]\s+", text) if p.strip()]
     merged = []
     for p in parts:
@@ -158,8 +161,9 @@ def main(plan_path):
             zoom = c.get("zoom", True)
             z = (f"scale=w='trunc(1080*(1+0.07*t/{d:.3f})/2)*2':h='trunc(1920*(1+0.07*t/{d:.3f})/2)*2':eval=frame,"
                  f"crop=1080:1920" if zoom else "null")
-            vf = (f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{z},fps={FPS},setsar=1,"
-                  "eq=saturation=1.08:contrast=1.04:brightness=0.015")
+            vf = f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{z},fps={FPS},setsar=1"
+            if P.get("grade", False):  # mặc định giữ nguyên màu gốc của source
+                vf += ",eq=saturation=1.08:contrast=1.04:brightness=0.015"
             if si == 0 and ci == 0 and P.get("hook_flash", True):
                 vf += ",fade=t=in:st=0:d=0.35:color=white"
             p = f"{W}/p{si}_{ci}.mp4"
@@ -260,11 +264,15 @@ def main(plan_path):
         a, b = starts[i], starts[i + 1]
         if P.get("titles") and s.get("title"):
             prod = s.get("title_style") == "product"
-            fs, maxc = (92, 16) if prod else (78, 19)
-            if vis(s["title"]) > 2 * maxc:  # tiêu đề dài: thu nhỏ chữ để gọn trong 2 dòng
+            caps = s.get("title_style") == "caps"  # chữ in hoa trắng viền đen, nhỏ hơn chữ lớn
+            fs, maxc = (92, 16) if prod else ((58, 24) if caps else (78, 19))
+            if not caps and "\n" not in s["title"] and vis(s["title"]) > 2 * maxc:  # tiêu đề dài: thu nhỏ chữ để gọn trong 2 dòng
                 k = max(0.72, 2 * maxc / vis(s["title"])); fs = int(fs * k); maxc = vis(s["title"]) // 2 + 2
             tag = "{\\fs%d}" % fs
-            rows = [(tag + ln, "Product" if prod else "Title", fs, BLUE) for ln in wrap(s["title"], maxc)]
+            if caps:
+                rows = [(ln.upper(), "Caps", 58, WHITE) for ln in wrap(s["title"], maxc)]
+            else:
+                rows = [(tag + ln, "Product" if prod else "Title", fs, BLUE) for ln in wrap(s["title"], maxc)]
             if s.get("subtitle"):
                 rows += [(ln, "Sub", 46, BLUE) for ln in wrap(s["subtitle"], 30)]
             ev += block(a + 0.03, b - 0.03, rows, TITLE_Y)
@@ -276,7 +284,7 @@ def main(plan_path):
             for c in chunks:
                 d = vd[i] * vis(c) / tot
                 c0 = max(cur, prev_end)
-                ev += block(c0, cur + d, [(ln, "Cap", 60, WHITE) for ln in wrap(c, 30)], CAP_Y, bottom=True, layer=0, anim=False)
+                ev += block(c0, cur + d, [(ln, "Cap", 60, WHITE) for ln in wrap(c, 33)], CAP_Y, bottom=True, layer=0, anim=False)
                 prev_end = cur + d; cur += d
     cta = P.get("cta")
     if cta:
@@ -298,6 +306,7 @@ WrapStyle: 2
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Title,{font_b},78,{BLUE},&H00FFFFFF,&H00FFFFFF,{navy},1,0,0,0,100,100,0,0,1,6,3,8,40,40,0,1
 Style: Product,{font_b},92,{BLUE},&H00FFFFFF,&H00FFFFFF,{navy},1,0,0,0,100,100,1,0,1,7,3,8,30,30,0,1
+Style: Caps,{font_b},58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,5,1,8,40,40,0,1
 Style: Sub,{font_b},46,{BLUE},&H00FFFFFF,&H00FFFFFF,{navy},1,0,0,0,100,100,0,0,1,4,2,8,40,40,0,1
 Style: Cap,{font_m},60,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,4,1,2,40,40,0,1
 Style: CTA,{font_b},46,&H00FFFFFF,&H00FFFFFF,{ass_color(cta_col)},{ass_color(cta_col)},1,0,0,0,100,100,0,0,3,26,0,2,40,40,0,1

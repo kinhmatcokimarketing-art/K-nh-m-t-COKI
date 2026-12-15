@@ -9,7 +9,8 @@ Bộ kỹ năng dựng video ngắn bán hàng cho **Kính mắt COKI**.
 Phong cách được rút ra từ các video mẫu ngành tròng kính: thử nghiệm trực quan, chữ to và ngắn, nhịp nhanh, nhạc năng lượng. Phong cách đó đã được điều chỉnh theo những gì người dùng COKI yêu cầu.
 
 **Nhận diện thương hiệu** (chi tiết ở mục 4 của style guide):
-- **Chữ tiêu đề và chữ lớn:** chủ yếu **chữ xanh `#4c9efd` viền trắng**. Hồng `#fa25b2` chỉ để nhấn 1–2 từ khóa.
+- **Chữ lớn (hook):** chỉ 1 câu ở cảnh mở đầu, **chữ xanh `#4c9efd` viền trắng**, xuống dòng theo nhịp (ví dụ "CẬN NẶNG\nTRÒNG DÀY CỘM?"). Hồng `#fa25b2` chỉ để nhấn 1–2 từ khóa.
+- **Chữ thông tin các cảnh sau:** `title_style: "caps"`, in hoa, **trắng viền đen**, nhỏ hơn chữ hook. Tự xuống dòng bằng `\n` theo nhịp đọc, mỗi dòng một ý (ví dụ "TRÒNG 1.70\nCẬN 6–8 ĐỘ\nMỎNG NHẸ HƠN 40–45%").
 - **Phụ đề chạy theo lời đọc:** chữ trắng viền đen.
 - **Chữ 2 dòng:** mỗi dòng đặt riêng, cách nhau 1,32 lần cỡ chữ, để không đè lên nhau. Tiêu đề dài tự thu nhỏ để gọn trong 2 dòng.
 - Logo: `assets/logo_coki.png`. Mặc định đặt ở **mép trên** suốt phần nội dung (không đặt trên outro): rộng 20% khung (216px), căn giữa ngang, tâm logo ở Y = 150 trên khung 1080×1920, độ đậm 100%. Chữ tiêu đề bắt đầu từ Y = 330, ngay dưới logo.
@@ -48,6 +49,9 @@ Hỏi gọn trong 1 lượt, mỗi câu có phương án khuyên dùng:
 4. **Thông tin CTA:** địa chỉ đã có sẵn trong outro. Chỉ hỏi thêm nếu có khuyến mãi, hotline hoặc fanpage muốn đưa vào lời đọc.
 
 ### Bước 4 – Viết kịch bản và gửi duyệt
+- Gửi kèm **storyboard minh họa**: mỗi cảnh một khung dọc lấy từ footage thật, vẽ logo, chữ và phụ đề mô phỏng. Đoạn có 2 cảnh thì chia **2 khung ngang xếp trên/dưới**, đánh số ① và ②, không chia cột dọc.
+- Lồng thử giọng đọc để đo thời lượng thật trước khi gửi, rồi báo con số đó cho người dùng.
+- Lời đọc: không mô tả những thứ đang hiện trên hình; nói như người thật tư vấn cho khách.
 - Theo khung: **Nỗi đau (hook) → Sản phẩm → Lợi ích + cảnh chứng minh → Dành cho ai → CTA**.
 - Trình bày thành bảng: `Thời gian | Cảnh (clip + mốc) | Lời đọc (= phụ đề) | Chữ lớn (nếu bật)`.
 - **Giọng văn:**
@@ -55,13 +59,14 @@ Hỏi gọn trong 1 lượt, mỗi câu có phương án khuyên dùng:
   - Tránh văn AI sáo rỗng ("giải pháp toàn diện", "ưu việt", "tối ưu"…).
   - Không hứa quá công dụng.
 - **Độ dài lời:** khoảng 4,5 âm tiết mỗi giây với tốc độ đọc +25%. Video dưới 35 giây thì tổng lời khoảng 120–140 âm tiết.
-- Chờ người dùng duyệt hoặc sửa. Người dùng sửa câu nào thì giữ **nguyên văn** câu đó.
+- Chờ người dùng duyệt hoặc sửa. Người dùng sửa câu nào thì giữ **nguyên văn** câu đó, kể cả khi làm video dài hơn 35 giây. Chỉ báo thời lượng, không tự rút gọn hay viết lại lời người dùng.
+- Từ tiếng Anh trong lời đọc: viết phiên âm trong `say` ("team" thành "tim", "COKI" thành "Cô Ki") và giữ chữ gốc trong `caption`.
 
 ### Bước 5 – Lập file kế hoạch `plan.json`
 Theo mẫu `references/plan-example.json`:
 - Mỗi đoạn kịch bản là một phần tử trong `segments`.
 - `say` là lời đọc. **Số viết bằng chữ** ("bốn mươi", "hai cặp") để giọng đọc phát âm đúng.
-- `caption` là phụ đề hiển thị. **Số viết bằng chữ số** ("40", "2 cặp kính", "1 kính", "3 tầm nhìn"). Bỏ trống nếu không có số.
+- `caption` là phụ đề hiển thị. Dùng dấu `|` để tự chia cụm phụ đề đúng nhịp đọc, không để cụm bị cắt giữa ý (ví dụ "Với team cận cao | từ 6 đến 8 độ | có thể tham khảo"). **Số viết bằng chữ số** ("40", "2 cặp kính", "1 kính", "3 tầm nhìn"). Bỏ trống nếu không có số.
 - `clips`: mỗi clip gồm file, mốc bắt đầu, và `share` là tỷ lệ thời lượng trong đoạn. Thời lượng đoạn tự tính theo độ dài lời đọc. Nên có 1–2 clip mỗi đoạn để giữ nhịp 2–3 giây đổi cảnh.
 - `titles` (true/false) theo lựa chọn ở Bước 3.
 - `title_style: "product"` dùng cho tên sản phẩm: chữ to, màu xanh COKI.
@@ -77,7 +82,7 @@ Theo mẫu `references/plan-example.json`:
 Script tự làm các việc sau:
 - Lồng tiếng bằng **giọng nữ chuẩn miền Bắc** `vi-VN-HoaiMyNeural` (Microsoft Edge TTS, miễn phí), tốc độ +25%, có cắt khoảng lặng.
 - Cắt và ghép clip sang khung 1080×1920 với hiệu ứng phóng chậm. Hook có chớp trắng và tiếng whoosh.
-- Chỉnh màu sáng và trong.
+- **Không chỉnh màu**: giữ nguyên màu gốc của source (`"grade": false`, mặc định). Clip HDR của iPhone chuyển thẳng sang SDR, không tone-map, vì tone-map làm ảnh ngả vàng.
 - Làm phụ đề (trắng viền đen), chữ tiêu đề bật lên (xanh COKI viền trắng), nút CTA xanh COKI, gắn logo COKI ở mép trên, rồi nối outro COKI.
 - Tạo nhạc nền sôi động 122 BPM, tự nhỏ lại khi có giọng đọc, kèm hiệu ứng âm thanh pop và ding.
 - Chuẩn hóa âm lượng về −14 LUFS.
