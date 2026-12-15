@@ -83,7 +83,7 @@ Theo mẫu `references/plan-example.json`:
 Script tự làm các việc sau:
 - Lồng tiếng bằng **giọng nữ chuẩn miền Bắc** `vi-VN-HoaiMyNeural` (Microsoft Edge TTS, miễn phí), tốc độ +25%, có cắt khoảng lặng.
 - Cắt và ghép clip sang khung 1080×1920 với hiệu ứng phóng chậm. Hook có chớp trắng và tiếng whoosh.
-- **Không chỉnh màu**: giữ nguyên màu gốc của source (`"grade": false`, mặc định). Clip HDR của iPhone (HLG/PQ, 10-bit) được script **tự nhận ra và chuyển sang SDR đúng chuẩn** (zscale + tonemap hable). Nếu chuyển thẳng, hình sẽ bị nhạt như đen trắng. Khi xem footage, kiểm tra `color_transfer` của từng clip; nếu bản dựng có clip trông nhạt hơn source, xem lại bước này.
+- **Không chỉnh màu**: giữ nguyên màu gốc của source (`"grade": false`, mặc định). Clip HDR của iPhone (HLG/PQ, 10-bit) được script **tự nhận ra và chuyển sang SDR**: với HLG thì giữ độ sáng gốc, đổi dải màu BT.2020 sang BT.709 và tăng nhẹ tương phản (người dùng đã duyệt "bản I"); với PQ thì tone-map. Mọi đoạn đều được gắn nhãn màu BT.709. Nếu chuyển thẳng, hình sẽ bị nhạt như đen trắng. **Tự kiểm tra:** so độ bão hòa trung bình của khung hình đoạn đã cắt với ảnh gốc đã chuyển màu đúng. Nếu bằng bản chưa chuyển thì bước nhận HDR đã hỏng. Khi xem footage, kiểm tra `color_transfer` của từng clip; nếu bản dựng có clip trông nhạt hơn source, xem lại bước này.
 - Làm phụ đề (trắng viền đen), chữ tiêu đề bật lên (xanh COKI viền trắng), nút CTA xanh COKI, gắn logo COKI ở mép trên, rồi nối outro COKI.
 - Tạo nhạc nền sôi động 122 BPM, tự nhỏ lại khi có giọng đọc, kèm hiệu ứng âm thanh pop và ding.
 - Chuẩn hóa âm lượng về −14 LUFS.

@@ -48,13 +48,18 @@ def hdr_filter(path):
     """Clip HDR (iPhone HLG / PQ) -> SDR BT.709 đúng màu, tránh hình bị nhạt. SDR thì giữ nguyên."""
     try:
         trc = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                                       "stream=color_transfer", "-of", "csv=p=0", path], text=True).strip()
+                                       "stream=color_transfer", "-of", "default=nw=1:nk=1", path], text=True).split()[0].strip(", ")
     except Exception:
         return ""
-    if trc not in ("arib-std-b67", "smpte2084"):
-        return ""
-    return (f"zscale=tin={trc}:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100,format=gbrpf32le,"
-            "zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,")
+    if trc == "arib-std-b67":
+        # HLG (iPhone, kể cả Dolby Vision 8.4): giữ độ sáng gốc, chỉ đổi dải màu BT.2020 -> BT.709,
+        # thêm chút tương phản để giống màu xem trên điện thoại (người dùng chọn "bản I").
+        return ("colorspace=all=bt709:iprimaries=bt2020:ispace=bt2020ncl:itrc=bt709:irange=tv:range=tv:fast=0:format=yuv420p,"
+                "eq=contrast=1.06:gamma=0.97,")
+    if trc == "smpte2084":  # HDR10/PQ: cần tone-map
+        return ("zscale=tin=smpte2084:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100,format=gbrpf32le,"
+                "zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,")
+    return ""
 
 
 def pick_font(cands):
@@ -175,6 +180,7 @@ def main(plan_path):
             z = (f"scale=w='trunc(1080*(1+0.07*t/{d:.3f})/2)*2':h='trunc(1920*(1+0.07*t/{d:.3f})/2)*2':eval=frame,"
                  f"crop=1080:1920" if zoom else "null")
             vf = hdr_filter(f"{SRC}/{c['file']}") + f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{z},fps={FPS},setsar=1"
+            vf += ",setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"  # nhãn màu chuẩn SDR
             if P.get("grade", False):  # mặc định giữ nguyên màu gốc của source
                 vf += ",eq=saturation=1.08:contrast=1.04:brightness=0.015"
             if si == 0 and ci == 0 and P.get("hook_flash", True):
@@ -368,7 +374,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                          f"[vv0][lg]overlay=x=(W-w)/2:y={int(lg.get('y', 150))}-h/2:enable='lt(t,{body:.3f})'[vv]")
             idx += 1
     run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(fc), "-map", "[vv]", *amap,
-         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
          "-t", f"{total:.3f}", OUT])
     print(json.dumps({"output": OUT, "seconds": round(total, 2), "segments": [round(x, 2) for x in segdur]}, ensure_ascii=False))
 
