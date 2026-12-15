@@ -68,6 +68,7 @@ Khi lên kịch bản, ghép mỗi tính năng với một cảnh chứng minh. 
 
 - **Chữ lớn hook:** chỉ 1 câu ở cảnh đầu, chữ xanh COKI `#4c9efd` viền trắng.
 - **Chữ thông tin các cảnh khác:** in hoa, trắng viền đen, nhỏ hơn chữ hook, xuống dòng theo nhịp đọc (người dùng chốt).
+- **Tên sản phẩm** ghi rõ đầy đủ ("TRÒNG CHIẾT SUẤT 1.67", không viết tắt "TRÒNG 1.67"), chữ xanh COKI viền trắng.
 - **Phụ đề chạy theo lời đọc:** chữ trắng, viền đen (người dùng chốt).
 - **Từ khóa quan trọng:** màu hồng, mỗi khung tối đa 1–2 từ để không rối mắt.
 - **Nút CTA:** nền xanh COKI `#4c9efd`, chữ trắng.
@@ -76,7 +77,7 @@ Khi lên kịch bản, ghép mỗi tính năng với một cảnh chứng minh. 
 - **Outro:** `assets/outro_coki_2026.mp4`, dài 7,3 giây, không có tiếng. Gồm logo, chữ "KÍNH MẮT COKI", câu "Kính hiệu giá mềm" và 4 địa chỉ tại Hải Phòng: 267 Hai Bà Trưng, 70 Đà Nẵng, 475 Ngô Gia Tự, 265 Trần Thành Ngọ. Mặc định nối outro vào cuối mọi video; nhạc nền chạy tiếp qua outro rồi nhỏ dần.
 - **Slogan:** "Kính hiệu giá mềm". Có thể dùng trong lời CTA.
 
-**Màu footage:** giữ nguyên màu gốc của source, không chỉnh màu (người dùng chốt).
+**Màu footage:** giữ nguyên màu gốc của source, không chỉnh màu (người dùng chốt). Clip HDR phải được chuyển sang SDR đúng chuẩn để không bị nhạt màu.
 
 ## 5. Hình ảnh, nhịp cắt và hiệu ứng
 

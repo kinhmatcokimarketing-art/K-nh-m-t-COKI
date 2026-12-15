@@ -23,7 +23,7 @@ plan.json (xem references/plan-example.json):
   "segments": [
     {"say": "lời đọc (số viết bằng chữ)",
      "caption": "phụ đề hiển thị (số viết bằng chữ số); bỏ trống = dùng say",
-     "title": "CHỮ LỚN", "subtitle": "dòng phụ nhỏ", "title_style": "plain|product|caps",   # caps = in hoa trắng viền đen; xuống dòng bằng \n
+     "title": "CHỮ LỚN", "subtitle": "dòng phụ nhỏ", "title_style": "plain|product|caps",   # caps = in hoa trắng viền đen; xuống dòng bằng \n; dòng mở đầu bằng ^ = xanh viền trắng
      "min_seconds": 0,         # dùng khi không có lời đọc
      "clips": [{"file": "IMG_1.MOV", "start": 0.0, "share": 0.5, "zoom": true}]}
   ]
@@ -42,6 +42,19 @@ def run(cmd, **kw):
 
 def dur(p):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]))
+
+
+def hdr_filter(path):
+    """Clip HDR (iPhone HLG / PQ) -> SDR BT.709 đúng màu, tránh hình bị nhạt. SDR thì giữ nguyên."""
+    try:
+        trc = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                       "stream=color_transfer", "-of", "csv=p=0", path], text=True).strip()
+    except Exception:
+        return ""
+    if trc not in ("arib-std-b67", "smpte2084"):
+        return ""
+    return (f"zscale=tin={trc}:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100,format=gbrpf32le,"
+            "zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,")
 
 
 def pick_font(cands):
@@ -161,7 +174,7 @@ def main(plan_path):
             zoom = c.get("zoom", True)
             z = (f"scale=w='trunc(1080*(1+0.07*t/{d:.3f})/2)*2':h='trunc(1920*(1+0.07*t/{d:.3f})/2)*2':eval=frame,"
                  f"crop=1080:1920" if zoom else "null")
-            vf = f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{z},fps={FPS},setsar=1"
+            vf = hdr_filter(f"{SRC}/{c['file']}") + f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{z},fps={FPS},setsar=1"
             if P.get("grade", False):  # mặc định giữ nguyên màu gốc của source
                 vf += ",eq=saturation=1.08:contrast=1.04:brightness=0.015"
             if si == 0 and ci == 0 and P.get("hook_flash", True):
@@ -270,7 +283,8 @@ def main(plan_path):
                 k = max(0.72, 2 * maxc / vis(s["title"])); fs = int(fs * k); maxc = vis(s["title"]) // 2 + 2
             tag = "{\\fs%d}" % fs
             if caps:
-                rows = [(ln.upper(), "Caps", 58, WHITE) for ln in wrap(s["title"], maxc)]
+                rows = [((ln[1:].upper(), "CapsBlue", 58, BLUE) if ln.startswith("^") else (ln.upper(), "Caps", 58, WHITE))
+                        for ln in wrap(s["title"], maxc)]  # dòng bắt đầu bằng ^ = chữ xanh viền trắng
             else:
                 rows = [(tag + ln, "Product" if prod else "Title", fs, BLUE) for ln in wrap(s["title"], maxc)]
             if s.get("subtitle"):
@@ -306,6 +320,7 @@ WrapStyle: 2
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Title,{font_b},78,{BLUE},&H00FFFFFF,&H00FFFFFF,{navy},1,0,0,0,100,100,0,0,1,6,3,8,40,40,0,1
 Style: Product,{font_b},92,{BLUE},&H00FFFFFF,&H00FFFFFF,{navy},1,0,0,0,100,100,1,0,1,7,3,8,30,30,0,1
+Style: CapsBlue,{font_b},58,{BLUE},&H00FFFFFF,&H00FFFFFF,{navy},1,0,0,0,100,100,0,0,1,5,2,8,40,40,0,1
 Style: Caps,{font_b},58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,5,1,8,40,40,0,1
 Style: Sub,{font_b},46,{BLUE},&H00FFFFFF,&H00FFFFFF,{navy},1,0,0,0,100,100,0,0,1,4,2,8,40,40,0,1
 Style: Cap,{font_m},60,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,4,1,2,40,40,0,1

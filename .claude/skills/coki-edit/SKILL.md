@@ -10,7 +10,8 @@ Phong cách được rút ra từ các video mẫu ngành tròng kính: thử ng
 
 **Nhận diện thương hiệu** (chi tiết ở mục 4 của style guide):
 - **Chữ lớn (hook):** chỉ 1 câu ở cảnh mở đầu, **chữ xanh `#4c9efd` viền trắng**, xuống dòng theo nhịp (ví dụ "CẬN NẶNG\nTRÒNG DÀY CỘM?"). Hồng `#fa25b2` chỉ để nhấn 1–2 từ khóa.
-- **Chữ thông tin các cảnh sau:** `title_style: "caps"`, in hoa, **trắng viền đen**, nhỏ hơn chữ hook. Tự xuống dòng bằng `\n` theo nhịp đọc, mỗi dòng một ý (ví dụ "TRÒNG 1.70\nCẬN 6–8 ĐỘ\nMỎNG NHẸ HƠN 40–45%").
+- **Chữ thông tin các cảnh sau:** `title_style: "caps"`, in hoa, **trắng viền đen**, nhỏ hơn chữ hook. Tự xuống dòng bằng `\n` theo nhịp đọc, mỗi dòng một ý.
+- **Tên sản phẩm (tên tròng)** ghi đầy đủ, ví dụ "TRÒNG CHIẾT SUẤT 1.70", và dùng **chữ xanh viền trắng**: đặt `^` ở đầu dòng đó. Ví dụ `"^TRÒNG CHIẾT SUẤT 1.70\nCẬN 6–8 ĐỘ\nMỎNG NHẸ HƠN 40–45%"`.
 - **Phụ đề chạy theo lời đọc:** chữ trắng viền đen.
 - **Chữ 2 dòng:** mỗi dòng đặt riêng, cách nhau 1,32 lần cỡ chữ, để không đè lên nhau. Tiêu đề dài tự thu nhỏ để gọn trong 2 dòng.
 - Logo: `assets/logo_coki.png`. Mặc định đặt ở **mép trên** suốt phần nội dung (không đặt trên outro): rộng 20% khung (216px), căn giữa ngang, tâm logo ở Y = 150 trên khung 1080×1920, độ đậm 100%. Chữ tiêu đề bắt đầu từ Y = 330, ngay dưới logo.
@@ -82,7 +83,7 @@ Theo mẫu `references/plan-example.json`:
 Script tự làm các việc sau:
 - Lồng tiếng bằng **giọng nữ chuẩn miền Bắc** `vi-VN-HoaiMyNeural` (Microsoft Edge TTS, miễn phí), tốc độ +25%, có cắt khoảng lặng.
 - Cắt và ghép clip sang khung 1080×1920 với hiệu ứng phóng chậm. Hook có chớp trắng và tiếng whoosh.
-- **Không chỉnh màu**: giữ nguyên màu gốc của source (`"grade": false`, mặc định). Clip HDR của iPhone chuyển thẳng sang SDR, không tone-map, vì tone-map làm ảnh ngả vàng.
+- **Không chỉnh màu**: giữ nguyên màu gốc của source (`"grade": false`, mặc định). Clip HDR của iPhone (HLG/PQ, 10-bit) được script **tự nhận ra và chuyển sang SDR đúng chuẩn** (zscale + tonemap hable). Nếu chuyển thẳng, hình sẽ bị nhạt như đen trắng. Khi xem footage, kiểm tra `color_transfer` của từng clip; nếu bản dựng có clip trông nhạt hơn source, xem lại bước này.
 - Làm phụ đề (trắng viền đen), chữ tiêu đề bật lên (xanh COKI viền trắng), nút CTA xanh COKI, gắn logo COKI ở mép trên, rồi nối outro COKI.
 - Tạo nhạc nền sôi động 122 BPM, tự nhỏ lại khi có giọng đọc, kèm hiệu ứng âm thanh pop và ding.
 - Chuẩn hóa âm lượng về −14 LUFS.
