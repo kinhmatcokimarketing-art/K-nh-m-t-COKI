@@ -2,7 +2,7 @@
 """Tạo nhạc nền không bản quyền, nhịp nhanh, năng lượng (pop/EDM nhẹ) + hiệu ứng âm thanh.
 
 Dùng:  python make_music.py OUT.wav SECONDS [--bpm 122] [--seed 7] [--mood bright|chill]
-       python make_music.py --sfx OUT_DIR      (tạo whoosh.wav, pop.wav, ding.wav)
+       python make_music.py --sfx OUT_DIR      (tạo whoosh.wav, pop.wav, ding.wav, ting.wav)
 """
 import argparse, os, wave
 import numpy as np
@@ -120,6 +120,10 @@ def sfx(out_dir):
     L = int(0.9 * SR); t = np.arange(L) / SR
     d = sum(np.sin(2 * np.pi * hz(88) * k * t) / k ** 1.5 for k in (1, 2, 3)) * np.exp(-t * 5)
     _write(f"{out_dir}/ding.wav", d)
+    # ting: tiếng chuông ngắn, cao (cảnh báo / nảy thông số)
+    L = int(0.45 * SR); t = np.arange(L) / SR
+    tg = (np.sin(2 * np.pi * 2093 * t) + 0.5 * np.sin(2 * np.pi * 3136 * t) + 0.25 * np.sin(2 * np.pi * 4186 * t)) * np.exp(-t * 9)
+    _write(f"{out_dir}/ting.wav", tg * np.minimum(1, t / 0.002))
 
 
 if __name__ == "__main__":

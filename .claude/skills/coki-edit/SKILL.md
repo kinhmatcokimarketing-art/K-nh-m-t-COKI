@@ -70,6 +70,10 @@ Theo mẫu `references/plan-example.json`:
 - `caption` là phụ đề hiển thị. Dùng dấu `|` để tự chia cụm phụ đề đúng nhịp đọc, không để cụm bị cắt giữa ý (ví dụ "Với team cận cao | từ 6 đến 8 độ | có thể tham khảo"). **Số viết bằng chữ số** ("40", "2 cặp kính", "1 kính", "3 tầm nhìn"). Bỏ trống nếu không có số.
 - `clips`: mỗi clip gồm file, mốc bắt đầu, và `share` là tỷ lệ thời lượng trong đoạn. Thời lượng đoạn tự tính theo độ dài lời đọc. Nên có 1–2 clip mỗi đoạn để giữ nhịp 2–3 giây đổi cảnh.
 - `titles` (true/false) theo lựa chọn ở Bước 3.
+- `reveal: true`: các dòng chữ của đoạn hiện **lần lượt** theo lời đọc (dùng cho danh sách gạch đầu dòng "•"); `reveal_sfx` chọn tiếng đi kèm (`ting`, `pop`).
+- `sfx`: thêm hiệu ứng âm thanh trong đoạn, ví dụ `[{"name": "ting", "at": 0.25}]` cho tiếng "ting" cảnh báo ở hook, `whoosh` cho tiếng "vút" chuyển cảnh. Có sẵn: `ting`, `whoosh`, `pop`, `ding`.
+- **Kịch bản người dùng gửi sẵn** (lời đọc + text + SFX): dựng luôn theo nguyên văn, không cần gửi duyệt lại. Emoji trong text (🚫 📍) không hiển thị được bằng font chữ video nên bỏ đi, và báo cho người dùng biết.
+- Tên tiếng Anh trong lời đọc viết phiên âm trong `say` (ví dụ "Cadillac Myopia Control" thành "Ca đi lác Mai ô pi a Côn trôn", "SHMC" thành "ét hát em xi").
 - `title_style: "product"` dùng cho tên sản phẩm: chữ to, màu xanh COKI.
 - Bọc 1–2 từ khóa bằng `*dấu sao*` trong title, subtitle hoặc caption để tô **hồng nhấn**.
 - `"logo"`: giữ mặc định (`width_ratio` 0.2, `y` 150, tức mép trên). Để `null` nếu người dùng không muốn logo.

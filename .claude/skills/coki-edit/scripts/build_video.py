@@ -25,6 +25,8 @@ plan.json (xem references/plan-example.json):
      "caption": "phụ đề hiển thị (số viết bằng chữ số); bỏ trống = dùng say",
      "title": "CHỮ LỚN", "subtitle": "dòng phụ nhỏ", "title_style": "plain|product|caps",   # caps = in hoa trắng viền đen; xuống dòng bằng \n; dòng mở đầu bằng ^ = xanh viền trắng
      "min_seconds": 0,         # dùng khi không có lời đọc
+     "reveal": false,          # true = các dòng chữ hiện lần lượt theo lời đọc (dòng "•" kèm tiếng ting)
+     "sfx": [{"name": "whoosh", "at": 0.0, "gain": 0.6}],   # hiệu ứng âm thanh thêm trong đoạn
      "clips": [{"file": "IMG_1.MOV", "start": 0.0, "share": 0.5, "zoom": true}]}
   ]
 }
@@ -107,7 +109,13 @@ def tts(seg_texts, vcfg, W):
                "--text", text, "--write-media", mp3]
         if proxy:
             cmd[1:1] = ["--proxy", proxy]
-        run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for attempt in range(4):  # dịch vụ giọng đọc đôi khi lỗi mạng tạm thời: thử lại
+            try:
+                run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); break
+            except subprocess.CalledProcessError:
+                if attempt == 3:
+                    raise
+                import time; time.sleep(3 * (attempt + 1))
         p = f"{W}/t{i}.wav"
         run(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-af",
              "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
@@ -295,8 +303,22 @@ def main(plan_path):
                 rows = [(tag + ln, "Product" if prod else "Title", fs, BLUE) for ln in wrap(s["title"], maxc)]
             if s.get("subtitle"):
                 rows += [(ln, "Sub", 46, BLUE) for ln in wrap(s["subtitle"], 30)]
-            ev += block(a + 0.03, b - 0.03, rows, TITLE_Y)
-            sfx_events.append((a + 0.03, "pop", 0.35))
+            if s.get("reveal"):  # các dòng hiện lần lượt theo lời đọc; mỗi dòng mở đầu bằng "•" có tiếng ting
+                n = len(rows)
+                span = max(0.5, (vd[i] or (b - a)) * 0.85)
+                hs = [fs_ * 1.32 for _, _, fs_, _ in rows]
+                y = TITLE_Y
+                for k, (row, h) in enumerate(zip(rows, hs)):
+                    t0 = a + 0.03 + (span * k / n if k else 0)
+                    ev += block(t0, b - 0.03, [row], y)
+                    if k == 0 or row[0].lstrip("^").startswith("•"):
+                        sfx_events.append((t0, s.get("reveal_sfx", "ting"), 0.4))
+                    y += h
+            else:
+                ev += block(a + 0.03, b - 0.03, rows, TITLE_Y)
+                sfx_events.append((a + 0.03, "pop", 0.35))
+        for fx in s.get("sfx", []):  # hiệu ứng âm thanh thêm: {"name": "ting|whoosh|pop|ding", "at": giây_trong_đoạn, "gain": 0.5}
+            sfx_events.append((a + float(fx.get("at", 0)), fx["name"], float(fx.get("gain", 0.5))))
         if P.get("captions", True) and vd[i] > 0:
             chunks = split_caption(s.get("caption") or s.get("say", ""))
             tot = sum(vis(c) for c in chunks)
