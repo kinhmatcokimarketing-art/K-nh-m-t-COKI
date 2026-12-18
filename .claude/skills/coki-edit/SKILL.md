@@ -9,7 +9,7 @@ Bộ kỹ năng dựng video ngắn bán hàng cho **Kính mắt COKI**.
 Phong cách được rút ra từ các video mẫu ngành tròng kính: thử nghiệm trực quan, chữ to và ngắn, nhịp nhanh, nhạc năng lượng. Phong cách đó đã được điều chỉnh theo những gì người dùng COKI yêu cầu.
 
 **Nhận diện thương hiệu** (chi tiết ở mục 4 của style guide):
-- **Chữ lớn (hook):** chỉ 1 câu ở cảnh mở đầu, **chữ xanh `#4c9efd` viền trắng**, xuống dòng theo nhịp (ví dụ "CẬN NẶNG\nTRÒNG DÀY CỘM?"). Hồng `#fa25b2` chỉ để nhấn 1–2 từ khóa.
+- **Chữ lớn (hook):** chỉ 1 câu ở cảnh mở đầu. Phần dẫn dắt dùng **chữ trắng viền đen, nhỏ hơn** (đặt `~` ở đầu dòng). Phần cần nhấn mạnh dùng **chữ xanh `#4c9efd` viền trắng, to hơn**. Ví dụ `"~ĐEO TRÒNG\n~KIỂM SOÁT CẬN THỊ:\n100% KHÔNG TĂNG ĐỘ?"`. Phần chữ xanh xuống dòng theo nhịp (ví dụ "CẬN NẶNG\nTRÒNG DÀY CỘM?"). Hồng `#fa25b2` chỉ để nhấn 1–2 từ khóa.
 - **Chữ thông tin các cảnh sau:** `title_style: "caps"`, in hoa, **trắng viền đen**, nhỏ hơn chữ hook. Tự xuống dòng bằng `\n` theo nhịp đọc, mỗi dòng một ý.
 - **Tên sản phẩm (tên tròng)** ghi đầy đủ, ví dụ "TRÒNG CHIẾT SUẤT 1.70", và dùng **chữ xanh viền trắng**: đặt `^` ở đầu dòng đó. Ví dụ `"^TRÒNG CHIẾT SUẤT 1.70\nCẬN 6–8 ĐỘ\nMỎNG NHẸ HƠN 40–45%"`.
 - **Phụ đề chạy theo lời đọc:** chữ trắng viền đen.

@@ -23,7 +23,7 @@ plan.json (xem references/plan-example.json):
   "segments": [
     {"say": "lời đọc (số viết bằng chữ)",
      "caption": "phụ đề hiển thị (số viết bằng chữ số); bỏ trống = dùng say",
-     "title": "CHỮ LỚN", "subtitle": "dòng phụ nhỏ", "title_style": "plain|product|caps",   # caps = in hoa trắng viền đen; xuống dòng bằng \n; dòng mở đầu bằng ^ = xanh viền trắng
+     "title": "CHỮ LỚN", "subtitle": "dòng phụ nhỏ", "title_style": "plain|product|caps",   # caps = in hoa trắng viền đen; xuống dòng bằng \n; dòng mở đầu bằng ^ = xanh viền trắng; với plain: dòng mở đầu bằng ~ = trắng viền đen nhỏ hơn
      "min_seconds": 0,         # dùng khi không có lời đọc
      "reveal": false,          # true = các dòng chữ hiện lần lượt theo lời đọc (dòng "•" kèm tiếng ting)
      "sfx": [{"name": "whoosh", "at": 0.0, "gain": 0.6}],   # hiệu ứng âm thanh thêm trong đoạn
@@ -300,7 +300,9 @@ def main(plan_path):
                 rows = [((ln[1:].upper(), "CapsBlue", 58, BLUE) if ln.startswith("^") else (ln.upper(), "Caps", 58, WHITE))
                         for ln in wrap(s["title"], maxc)]  # dòng bắt đầu bằng ^ = chữ xanh viền trắng
             else:
-                rows = [(tag + ln, "Product" if prod else "Title", fs, BLUE) for ln in wrap(s["title"], maxc)]
+                small = int(fs * 0.8)  # dòng mở đầu bằng ~ = chữ trắng viền đen, nhỏ hơn, để làm nổi dòng chữ xanh
+                rows = [(("{\\fs%d}" % small) + ln[1:], "Caps", small, WHITE) if ln.startswith("~")
+                        else (tag + ln, "Product" if prod else "Title", fs, BLUE) for ln in wrap(s["title"], maxc)]
             if s.get("subtitle"):
                 rows += [(ln, "Sub", 46, BLUE) for ln in wrap(s["subtitle"], 30)]
             if s.get("reveal"):  # các dòng hiện lần lượt theo lời đọc; mỗi dòng mở đầu bằng "•" có tiếng ting
