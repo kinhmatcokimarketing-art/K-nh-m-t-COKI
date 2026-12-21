@@ -70,8 +70,8 @@ Theo mẫu `references/plan-example.json`:
 - `caption` là phụ đề hiển thị. Dùng dấu `|` để tự chia cụm phụ đề đúng nhịp đọc, không để cụm bị cắt giữa ý (ví dụ "Với team cận cao | từ 6 đến 8 độ | có thể tham khảo"). **Số viết bằng chữ số** ("40", "2 cặp kính", "1 kính", "3 tầm nhìn"). Bỏ trống nếu không có số.
 - `clips`: mỗi clip gồm file, mốc bắt đầu, và `share` là tỷ lệ thời lượng trong đoạn. Thời lượng đoạn tự tính theo độ dài lời đọc. Nên có 1–2 clip mỗi đoạn để giữ nhịp 2–3 giây đổi cảnh.
 - `titles` (true/false) theo lựa chọn ở Bước 3.
-- `reveal: true`: các dòng chữ của đoạn hiện **lần lượt** theo lời đọc (dùng cho danh sách gạch đầu dòng "•"); `reveal_sfx` chọn tiếng đi kèm (`ting`, `pop`).
-- `sfx`: thêm hiệu ứng âm thanh trong đoạn, ví dụ `[{"name": "ting", "at": 0.25}]` cho tiếng "ting" cảnh báo ở hook, `whoosh` cho tiếng "vút" chuyển cảnh. Có sẵn: `ting`, `whoosh`, `pop`, `ding`.
+- `reveal: true`: các ý của đoạn hiện **lần lượt** theo lời đọc; `reveal_sfx` chọn tiếng đi kèm (`ting`, `pop`, `whoosh`). Dòng ngắt đôi của một ý "•" tự hiện cùng ý đó. Khối không có "•" thì mỗi dòng là một ý; đặt `+` ở đầu dòng (sau `^` nếu có) để nối dòng đó vào ý phía trên.
+- `sfx`: thêm hiệu ứng âm thanh trong đoạn, ví dụ `[{"name": "ting", "at": 0.25}]` cho tiếng "ting" cảnh báo ở hook, `whoosh` cho tiếng "vút" chuyển cảnh. Có sẵn: `ting`, `whoosh`, `pop`, `ding`, `water` (tiếng nước trôi).
 - **Kịch bản người dùng gửi sẵn** (lời đọc + text + SFX): dựng luôn theo nguyên văn, không cần gửi duyệt lại. Emoji trong text (🚫 📍) không hiển thị được bằng font chữ video nên bỏ đi, và báo cho người dùng biết.
 - Tên tiếng Anh trong lời đọc viết phiên âm trong `say` (ví dụ "Cadillac Myopia Control" thành "Ca đi lác Mai ô pi a Côn trôn", "SHMC" thành "ét hát em xi").
 - `title_style: "product"` dùng cho tên sản phẩm: chữ to, màu xanh COKI.
@@ -89,7 +89,7 @@ Script tự làm các việc sau:
 - Cắt và ghép clip sang khung 1080×1920 với hiệu ứng phóng chậm. Hook có chớp trắng và tiếng whoosh.
 - **Không chỉnh màu**: giữ nguyên màu gốc của source (`"grade": false`, mặc định). Clip HDR của iPhone (HLG/PQ, 10-bit) được script **tự nhận ra và chuyển sang SDR**: với HLG thì giữ độ sáng gốc, đổi dải màu BT.2020 sang BT.709 và tăng nhẹ tương phản (người dùng đã duyệt "bản I"); với PQ thì tone-map. Mọi đoạn đều được gắn nhãn màu BT.709. Nếu chuyển thẳng, hình sẽ bị nhạt như đen trắng. **Tự kiểm tra:** so độ bão hòa trung bình của khung hình đoạn đã cắt với ảnh gốc đã chuyển màu đúng. Nếu bằng bản chưa chuyển thì bước nhận HDR đã hỏng. Khi xem footage, kiểm tra `color_transfer` của từng clip; nếu bản dựng có clip trông nhạt hơn source, xem lại bước này.
 - Làm phụ đề (trắng viền đen), chữ tiêu đề bật lên (xanh COKI viền trắng), nút CTA xanh COKI, gắn logo COKI ở mép trên, rồi nối outro COKI.
-- Tạo nhạc nền sôi động 122 BPM, tự nhỏ lại khi có giọng đọc, kèm hiệu ứng âm thanh pop và ding.
+- Tạo nhạc nền sôi động 122 BPM (`mood`: `bright`, `chill`, hoặc `tet` là nhạc Tết hiện đại có giai điệu ngũ cung kiểu đàn tranh), tự nhỏ lại khi có giọng đọc, kèm hiệu ứng âm thanh pop và ding.
 - Chuẩn hóa âm lượng về −14 LUFS.
 
 Phương án dự phòng:
@@ -97,6 +97,7 @@ Phương án dự phòng:
   - Người dùng tự thu âm: truyền `"voice": {"files": [...]}`, mỗi đoạn một file.
   - Dùng giọng AI trả phí, như vidIQ voiceover nếu có kết nối: kiểm tra số credit và báo giá trước khi dùng.
 - **Nhạc riêng:** `"music": {"mode": "file", "file": "..."}`. Không muốn nhạc thì để `"none"` và người dùng tự thêm nhạc trend khi đăng.
+- **Giọng nam:** `vi-VN-NamMinhNeural` (Microsoft, chuẩn miền Bắc, miễn phí). Nếu người dùng muốn giọng "Adam" trend TikTok: đó là giọng ElevenLabs "Adam" có trên vidIQ (`pNInz6obpgDQGcFmaJgB`), tốn khoảng 28 credit mỗi 1.000 ký tự. Kiểm tra số dư, nhận credit miễn phí hằng ngày, rồi hỏi người dùng trước khi dùng.
 - Microsoft chỉ có **1 giọng nữ tiếng Việt** (HoaiMy, chuẩn Hà Nội). Nếu người dùng chê giọng, nói thật điều này và đưa phương án khác.
 
 ### Bước 7 – Tự kiểm tra trước khi gửi

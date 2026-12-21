@@ -305,17 +305,30 @@ def main(plan_path):
                         else (tag + ln, "Product" if prod else "Title", fs, BLUE) for ln in wrap(s["title"], maxc)]
             if s.get("subtitle"):
                 rows += [(ln, "Sub", 46, BLUE) for ln in wrap(s["subtitle"], 30)]
-            if s.get("reveal"):  # các dòng hiện lần lượt theo lời đọc; mỗi dòng mở đầu bằng "•" có tiếng ting
-                n = len(rows)
+            if s.get("reveal"):  # các ý hiện lần lượt theo lời đọc; dòng ngắt đôi của cùng một ý hiện cùng lúc
+                def core(t):
+                    return re.sub(r"^\{[^}]*\}", "", t).lstrip("^")
+                has_bullets = any(core(r[0]).startswith("•") for r in rows)
+                groups = []
+                for k, r in enumerate(rows):
+                    c = core(r[0])
+                    cont = c.startswith("+") or (has_bullets and k > 0 and not c.startswith("•")
+                                                 and core(groups[-1][0][0]).startswith("•"))
+                    if c.startswith("+"):
+                        r = (r[0].replace("+", "", 1), r[1], r[2], r[3])
+                    if cont and groups:
+                        groups[-1].append(r)
+                    else:
+                        groups.append([r])
+                n = len(groups)
                 span = max(0.5, (vd[i] or (b - a)) * 0.85)
-                hs = [fs_ * 1.32 for _, _, fs_, _ in rows]
                 y = TITLE_Y
-                for k, (row, h) in enumerate(zip(rows, hs)):
-                    t0 = a + 0.03 + (span * k / n if k else 0)
-                    ev += block(t0, b - 0.03, [row], y)
-                    if k == 0 or row[0].lstrip("^").startswith("•"):
-                        sfx_events.append((t0, s.get("reveal_sfx", "ting"), 0.4))
-                    y += h
+                for k, g in enumerate(groups):
+                    t0 = a + 0.03 + span * k / n
+                    for row in g:
+                        ev += block(t0, b - 0.03, [row], y)
+                        y += row[2] * 1.32
+                    sfx_events.append((t0, s.get("reveal_sfx", "ting"), 0.4))
             else:
                 ev += block(a + 0.03, b - 0.03, rows, TITLE_Y)
                 sfx_events.append((a + 0.03, "pop", 0.35))

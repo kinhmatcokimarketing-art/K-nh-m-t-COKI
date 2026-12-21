@@ -2,7 +2,7 @@
 """Tạo nhạc nền không bản quyền, nhịp nhanh, năng lượng (pop/EDM nhẹ) + hiệu ứng âm thanh.
 
 Dùng:  python make_music.py OUT.wav SECONDS [--bpm 122] [--seed 7] [--mood bright|chill]
-       python make_music.py --sfx OUT_DIR      (tạo whoosh.wav, pop.wav, ding.wav, ting.wav)
+       python make_music.py --sfx OUT_DIR      (tạo whoosh.wav, pop.wav, ding.wav, ting.wav, water.wav)
 """
 import argparse, os, wave
 import numpy as np
@@ -66,6 +66,7 @@ def music(seconds, bpm=122, seed=7, mood="bright"):
     progs = {
         "bright": [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]],  # C G Am F
         "chill": [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]],   # Am F C G
+        "tet": [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]],     # C Am F G + giai điệu ngũ cung
     }
     prog = progs.get(mood, progs["bright"])
     drums, bass, keys, lead = (np.zeros(n) for _ in range(4))
@@ -87,7 +88,19 @@ def music(seconds, bpm=122, seed=7, mood="bright"):
         for st in (0, 1.5, 2.5, 3.5):
             for m in ch:
                 put(keys, b0 + st * beat, tone(m, 0.35, 9, "saw", 0.13))
-        if bi >= 1:
+        if bi >= 1 and mood == "tet":
+            # nhạc Tết hiện đại: câu nhạc ngũ cung (C D E G A) kiểu tiếng đàn tranh, đổi câu mỗi 2 ô nhịp
+            penta = [72, 74, 76, 79, 81, 84]
+            phrases = [[5, 4, 3, 4, 2, 3, 1, 2], [3, 2, 1, 2, 0, 1, 0, 2], [2, 3, 4, 5, 4, 3, 2, 3], [4, 3, 2, 0, 1, 2, 0, 0]]
+            ph = phrases[bi % 4]
+            for k, idx in enumerate(ph):
+                m = penta[idx]
+                note = tone(m, 0.5, 7, "tri", 0.16)
+                note[:int(0.25 * SR)] += tone(m + 12, 0.25, 14, "tri", 0.05)  # tiếng gảy sáng
+                put(lead, b0 + k * beat / 2, note)
+                if k % 2 == 0:
+                    put(lead, b0 + k * beat / 2 + beat / 4, tone(m, 0.12, 22, "tri", 0.05))  # tiếng láy
+        elif bi >= 1:
             arp = [ch[0], ch[1], ch[2], ch[1] + 12, ch[2], ch[1], ch[0] + 12, ch[2]]
             for k in range(16):
                 put(lead, b0 + k * beat / 4, tone(arp[k % 8] + 12, 0.18, 16, "tri", 0.10))
@@ -124,6 +137,17 @@ def sfx(out_dir):
     L = int(0.45 * SR); t = np.arange(L) / SR
     tg = (np.sin(2 * np.pi * 2093 * t) + 0.5 * np.sin(2 * np.pi * 3136 * t) + 0.25 * np.sin(2 * np.pi * 4186 * t)) * np.exp(-t * 9)
     _write(f"{out_dir}/ting.wav", tg * np.minimum(1, t / 0.002))
+    # water: tiếng nước trôi mượt (tiếng róc rách + bọt nước)
+    L = int(1.4 * SR); t = np.arange(L) / SR
+    nz = rng.standard_normal(L)
+    flow = np.convolve(nz, np.ones(40) / 40, "same") * 3.0
+    env = np.abs(np.sin(np.pi * t / t[-1])) ** 1.5
+    bub = np.zeros(L)
+    for _ in range(18):
+        t0 = rng.uniform(0, 1.25); f0 = rng.uniform(500, 1400); n0 = int(t0 * SR); tb = np.arange(int(0.08 * SR)) / SR
+        b = np.sin(2 * np.pi * (f0 + 3000 * tb) * tb) * np.exp(-tb * 60)
+        bub[n0:n0 + len(b)] += b[:max(0, L - n0)] * 0.35
+    _write(f"{out_dir}/water.wav", (flow + bub) * env)
 
 
 if __name__ == "__main__":
