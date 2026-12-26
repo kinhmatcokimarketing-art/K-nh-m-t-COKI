@@ -25,7 +25,8 @@ plan.json (xem references/plan-example.json):
      "caption": "phụ đề hiển thị (số viết bằng chữ số); bỏ trống = dùng say",
      "title": "CHỮ LỚN", "subtitle": "dòng phụ nhỏ", "title_style": "plain|product|caps",   # caps = in hoa trắng viền đen; xuống dòng bằng \n; dòng mở đầu bằng ^ = xanh viền trắng; với plain: dòng mở đầu bằng ~ = trắng viền đen nhỏ hơn
      "min_seconds": 0,         # dùng khi không có lời đọc
-     "reveal": false,          # true = các dòng chữ hiện lần lượt theo lời đọc (dòng "•" kèm tiếng ting)
+     "reveal": false,          # true = các ý hiện dồn lần lượt; "replace" = giữ tiêu đề, mỗi ý mới thay ý cũ
+     "reveal_at": [0, 4, 7],   # (tuỳ chọn) ý thứ k hiện khi giọng đọc tới cụm phụ đề số reveal_at[k] (đếm từ 0, chia bằng "|")
      "sfx": [{"name": "whoosh", "at": 0.0, "gain": 0.6}],   # hiệu ứng âm thanh thêm trong đoạn
      "clips": [{"file": "IMG_1.MOV", "start": 0.0, "share": 0.5, "zoom": true}]}
   ]
@@ -322,11 +323,23 @@ def main(plan_path):
                         groups.append([r])
                 n = len(groups)
                 span = max(0.5, (vd[i] or (b - a)) * 0.85)
+                # mốc hiện chữ: theo cụm phụ đề (reveal_at = số thứ tự cụm "|" mà giọng đọc nhắc tới ý đó), không thì chia đều
+                chs = split_caption(s.get("caption") or s.get("say", ""))
+                lens = [vis(c) for c in chs]; tot_ = max(1, sum(lens))
+                ch_t = [a + (vd[i] or (b - a)) * sum(lens[:j]) / tot_ for j in range(len(chs))]
+                ra = s.get("reveal_at")
+                times = [ch_t[min(ra[k], len(ch_t) - 1)] if ra and k < len(ra) else a + 0.03 + span * k / n for k in range(n)]
+                times[0] = max(times[0], a + 0.03)
+                replace = s.get("reveal") == "replace"
+                header = 1 if replace and not core(groups[0][0][0]).startswith("•") else 0
                 y = TITLE_Y
                 for k, g in enumerate(groups):
-                    t0 = a + 0.03 + span * k / n
+                    t0 = times[k]
+                    t1 = (times[k + 1] if k + 1 < n else b) if (replace and k >= header) else b
+                    if replace and k >= header:  # thay chỗ ý trước: luôn đặt ngay dưới tiêu đề
+                        y = TITLE_Y + sum(r[2] * 1.32 for gg in groups[:header] for r in gg)
                     for row in g:
-                        ev += block(t0, b - 0.03, [row], y)
+                        ev += block(t0, t1 - 0.03, [row], y)
                         y += row[2] * 1.32
                     sfx_events.append((t0, s.get("reveal_sfx", "ting"), 0.4))
             else:

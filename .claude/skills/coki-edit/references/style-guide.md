@@ -68,6 +68,7 @@ Khi lên kịch bản, ghép mỗi tính năng với một cảnh chứng minh. 
 
 - **Chữ lớn hook:** chỉ 1 câu ở cảnh đầu. Phần dẫn dắt dùng chữ trắng viền đen, nhỏ hơn; phần nhấn mạnh (nỗi đau, con số gây tò mò) dùng chữ xanh COKI `#4c9efd` viền trắng, to hơn, để nổi bật (người dùng chốt).
 - **Chữ thông tin các cảnh khác:** in hoa, trắng viền đen, nhỏ hơn chữ hook, xuống dòng theo nhịp đọc (người dùng chốt).
+- **Không để chữ che sản phẩm:** đoạn có nhiều ý thì giữ tên sản phẩm cố định, mỗi lúc chỉ hiện một ý, nói tới ý nào hiện ý đó (người dùng chốt).
 - **Tên sản phẩm** ghi rõ đầy đủ ("TRÒNG CHIẾT SUẤT 1.67", không viết tắt "TRÒNG 1.67"), chữ xanh COKI viền trắng.
 - **Phụ đề chạy theo lời đọc:** chữ trắng, viền đen (người dùng chốt).
 - **Từ khóa quan trọng:** màu hồng, mỗi khung tối đa 1–2 từ để không rối mắt.
